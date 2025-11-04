@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Görev Panosu (Hizalı)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f7f8fc;
+            --card-bg: #f8f9fa; 
+            --header-bg: #2d3748;
+            --text-color: #2d3748;
+            --text-light: #5f6e85; 
+            --border-color: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        h1 {
+            text-align: center;
+            color: var(--text-color);
+            margin-bottom: 25px;
+            font-weight: 600;
+            font-size: 1.8em;
+        }
+        .schedule-container {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .day-column {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .day-header {
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9em;
+            padding: 10px 5px;
+            background-color: var(--header-bg);
+            color: white;
+            border-radius: 6px;
+        }
+        
+        .time-slot {
+            background: var(--card-bg); 
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: 6px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            
+            /* Hizalamayı korumak için sabit yükseklik */
+            height: 160px; 
+            
+            /* Taşarsa kartın kendisi kayar */
+            overflow-y: auto; 
+        }
+
+        .time-slot.weekend {
+            border-color: #f6ad55; 
+        }
+        .time-slot h4 {
+            margin: 0;
+            color: #2563eb; 
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        select {
+            width: 100%;
+            padding: 6px 8px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+            background-color: #fdfdfd; 
+            color: var(--text-color); 
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85em;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-13%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2013l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095.2c3.6-3.6%205.4-7.8%205.4-13%200-4.9-1.8-9.2-5.4-12.8z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 8px top 50%;
+            background-size: 8px;
+        }
+        select.gorev-ana-select {
+            font-weight: 600; 
+        }
+        select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px #2563eb;
+        }
+        
+        .gorev-desc {
+            font-size: 0.8em;
+            color: var(--text-light);
+            font-style: italic;
+            word-wrap: break-word; 
+            margin-top: -4px; 
+            line-height: 1.4;
+        }
+
+        @media (max-width: 1200px) {
+            .schedule-container {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+                padding-bottom: 15px;
+            }
+            .day-column {
+                display: inline-block;
+                vertical-align: top;
+                min-width: 200px;
+                white-space: normal;
+                margin-right: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Modern Görev Panosu</h1>
+
+    <div class="schedule-container">
+        <div class="day-column">
+            <div class="day-header">Pzt 🗓️</div>
+            <div class="time-slot" id="pzt-1">
+                <h4>07:00 - 09:00</h4>
+                <select id="pzt-1-gorev-ana" class="gorev-ana-select"></select>
+                <div id="pzt-1-gorev-desc" class="gorev-desc"></div>
+                <select id="pzt-1-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="pzt-2">
+                <h4>09:00 - 10:00</h4>
+                <select id="pzt-2-gorev-ana" class="gorev-ana-select"></select>
+                <div id="pzt-2-gorev-desc" class="gorev-desc"></div>
+                <select id="pzt-2-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="pzt-3">
+                <h4>10:00 - 15:30</h4>
+                <select id="pzt-3-gorev-ana" class="gorev-ana-select"></select>
+                <div id="pzt-3-gorev-desc" class="gorev-desc"></div>
+                <select id="pzt-3-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="pzt-4">
+                <h4>15:30 - 18:00</h4>
+                <select id="pzt-4-gorev-ana" class="gorev-ana-select"></select>
+                <div id="pzt-4-gorev-desc" class="gorev-desc"></div>
+                <select id="pzt-4-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="pzt-5">
+                <h4>18:00 - 24:00</h4>
+                <select id="pzt-5-gorev-ana" class="gorev-ana-select"></select>
+                <div id="pzt-5-gorev-desc" class="gorev-desc"></div>
+                <select id="pzt-5-yer" class="yer-select"></select>
+            </div>
+        </div>
+        <div class="day-column">
+            <div class="day-header">Salı 🗓️</div>
+            <div class="time-slot" id="sal-1">
+                <h4>07:00 - 09:00</h4>
+                <select id="sal-1-gorev-ana" class="gorev-ana-select"></select>
+                <div id="sal-1-gorev-desc" class="gorev-desc"></div>
+                <select id="sal-1-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="sal-2">
+                <h4>09:00 - 10:00</h4>
+                <select id="sal-2-gorev-ana" class="gorev-ana-select"></select>
+                <div id="sal-2-gorev-desc" class="gorev-desc"></div>
+                <select id="sal-2-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="sal-3">
+                <h4>10:00 - 15:30</h4>
+                <select id="sal-3-gorev-ana" class="gorev-ana-select"></select>
+                <div id="sal-3-gorev-desc" class="gorev-desc"></div>
+                <select id="sal-3-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="sal-4">
+                <h4>15:30 - 18:00</h4>
+                <select id="sal-4-gorev-ana" class="gorev-ana-select"></select>
+                <div id="sal-4-gorev-desc" class="gorev-desc"></div>
+                <select id="sal-4-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="sal-5">
+                <h4>18:00 - 24:00</h4>
+                <select id="sal-5-gorev-ana" class="gorev-ana-select"></select>
+                <div id="sal-5-gorev-desc" class="gorev-desc"></div>
+                <select id="sal-5-yer" class="yer-select"></select>
+            </div>
+        </div>
+        <div class="day-column">
+            <div class="day-header">Çar 🗓️</div>
+            <div class="time-slot" id="car-1">
+                <h4>07:00 - 09:00</h4>
+                <select id="car-1-gorev-ana" class="gorev-ana-select"></select>
+                <div id="car-1-gorev-desc" class="gorev-desc"></div>
+                <select id="car-1-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="car-2">
+                <h4>09:00 - 10:00</h4>
+                <select id="car-2-gorev-ana" class="gorev-ana-select"></select>
+                <div id="car-2-gorev-desc" class="gorev-desc"></div>
+                <select id="car-2-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="car-3">
+                <h4>10:00 - 15:30</h4>
+                <select id="car-3-gorev-ana" class="gorev-ana-select"></select>
+                <div id="car-3-gorev-desc" class="gorev-desc"></div>
+                <select id="car-3-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="car-4">
+                <h4>15:30 - 18:00</h4>
+                <select id="car-4-gorev-ana" class="gorev-ana-select"></select>
+                <div id="car-4-gorev-desc" class="gorev-desc"></div>
+                <select id="car-4-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="car-5">
+                <h4>18:00 - 24:00</h4>
+                <select id="car-5-gorev-ana" class="gorev-ana-select"></select>
+                <div id="car-5-gorev-desc" class="gorev-desc"></div>
+                <select id="car-5-yer" class="yer-select"></select>
+            </div>
+        </div>
+        <div class="day-column">
+            <div class="day-header">Per 🗓️</div>
+            <div class="time-slot" id="per-1">
+                <h4>07:00 - 09:00</h4>
+                <select id="per-1-gorev-ana" class="gorev-ana-select"></select>
+                <div id="per-1-gorev-desc" class="gorev-desc"></div>
+                <select id="per-1-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="per-2">
+                <h4>09:00 - 10:00</h4>
+                <select id="per-2-gorev-ana" class="gorev-ana-select"></select>
+                <div id="per-2-gorev-desc" class="gorev-desc"></div>
+                <select id="per-2-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="per-3">
+                <h4>10:00 - 15:30</h4>
+                <select id="per-3-gorev-ana" class="gorev-ana-select"></select>
+                <div id="per-3-gorev-desc" class="gorev-desc"></div>
+                <select id="per-3-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="per-4">
+                <h4>15:30 - 18:00</h4>
+                <select id="per-4-gorev-ana" class="gorev-ana-select"></select>
+                <div id="per-4-gorev-desc" class="gorev-desc"></div>
+                <select id="per-4-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="per-5">
+                <h4>18:00 - 24:00</h4>
+                <select id="per-5-gorev-ana" class="gorev-ana-select"></select>
+                <div id="per-5-gorev-desc" class="gorev-desc"></div>
+                <select id="per-5-yer" class="yer-select"></select>
+            </div>
+        </div>
+        <div class="day-column">
+            <div class="day-header">Cuma 🗓️</div>
+            <div class="time-slot" id="cum-1">
+                <h4>07:00 - 09:00</h4>
+                <select id="cum-1-gorev-ana" class="gorev-ana-select"></select>
+                <div id="cum-1-gorev-desc" class="gorev-desc"></div>
+                <select id="cum-1-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="cum-2">
+                <h4>09:00 - 10:00</h4>
+                <select id="cum-2-gorev-ana" class="gorev-ana-select"></select>
+                <div id="cum-2-gorev-desc" class="gorev-desc"></div>
+                <select id="cum-2-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="cum-3">
+                <h4>10:00 - 15:30</h4>
+                <select id="cum-3-gorev-ana" class="gorev-ana-select"></select>
+                <div id="cum-3-gorev-desc" class="gorev-desc"></div>
+                <select id="cum-3-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="cum-4">
+                <h4>15:30 - 18:00</h4>
+                <select id="cum-4-gorev-ana" class="gorev-ana-select"></select>
+                <div id="cum-4-gorev-desc" class="gorev-desc"></div>
+                <select id="cum-4-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot" id="cum-5">
+                <h4>18:00 - 24:00</h4>
+                <select id="cum-5-gorev-ana" class="gorev-ana-select"></select>
+                <div id="cum-5-gorev-desc" class="gorev-desc"></div>
+                <select id="cum-5-yer" class="yer-select"></select>
+            </div>
+        </div>
+        <div class="day-column">
+            <div class="day-header">Cmt 🎉</div>
+            <div class="time-slot weekend" id="cmt-1">
+                <h4>08:00 - 14:00</h4>
+                <select id="cmt-1-gorev-ana" class="gorev-ana-select"></select>
+                <div id="cmt-1-gorev-desc" class="gorev-desc"></div>
+                <select id="cmt-1-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot weekend" id="cmt-2">
+                <h4>14:00 - 22:00</h4>
+                <select id="cmt-2-gorev-ana" class="gorev-ana-select"></select>
+                <div id="cmt-2-gorev-desc" class="gorev-desc"></div>
+                <select id="cmt-2-yer" class="yer-select"></select>
+            </div>
+        </div>
+        <div class="day-column">
+            <div class="day-header">Pazar 🌟</div>
+            <div class="time-slot weekend" id="paz-1">
+                <h4>08:00 - 14:00</h4>
+                <select id="paz-1-gorev-ana" class="gorev-ana-select"></select>
+                <div id="paz-1-gorev-desc" class="gorev-desc"></div>
+                <select id="paz-1-yer" class="yer-select"></select>
+            </div>
+            <div class="time-slot weekend" id="paz-2">
+                <h4>14:00 - 22:00</h4>
+                <select id="paz-2-gorev-ana" class="gorev-ana-select"></select>
+                <div id="paz-2-gorev-desc" class="gorev-desc"></div>
+                <select id="paz-2-yer" class="yer-select"></select>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Veri Listeleri
+        const gorevler = {
+            "******": { emoji: "⚪", alt: null },
+            "Trade": {
+                emoji: "📈",
+                alt: "Learn-Jurnal, İşlem"
+            },
+            "Ev Eğlenceleri": {
+                emoji: "🎨",
+                alt: "Eskiz, Mutfak, Bağlama, EvGüzelleştirme, Sihir, Hikaye"
+            },
+            "Project": {
+                emoji: "🏗️",
+                alt: "Black Notebook, Color Notebook, Exp A5, RDK Tools, Yemek App, Trader Track App, Trader Asistan, Makale"
+            },
+            "Kitap - Film": { emoji: "🎬", alt: null },
+            "0600 Drive": { emoji: "🚗", alt: null },
+            "YMM Sınav": { emoji: "🎓", alt: null }
+        };
+
+        const yerler = [
+            { ad: "******", emoji: "⚪" },
+            { ad: "İş", emoji: "🏢" },
+            { ad: "Ev", emoji: "🏠" },
+            { ad: "Cafe", emoji: "☕" },
+            { ad: "Kütüphane", emoji: "📚" },
+            { ad: "Sahil", emoji: "🌊" }
+        ];
+        
+        // Sayfa yüklendiğinde çalışacak ana fonksiyon
+        document.addEventListener('DOMContentLoaded', () => {
+            const anaGorevMenuleri = document.querySelectorAll('.gorev-ana-select');
+            const yerMenuleri = document.querySelectorAll('.yer-select');
+
+            // 1. Ana Görev menülerini doldur
+            anaGorevMenuleri.forEach(select => {
+                select.innerHTML = '<option value="">Ana Görev Seçin...</option>';
+                for (const gorevAdi in gorevler) {
+                    const option = document.createElement('option');
+                    option.value = gorevAdi;
+                    option.textContent = `${gorevler[gorevAdi].emoji} ${gorevAdi}`;
+                    select.appendChild(option);
+                }
+                select.addEventListener('change', (event) => {
+                    updateGorevDescription(event.target);
+                    saveData(event.target);
+                });
+            });
+
+            // 2. Yer menülerini doldur
+            yerMenuleri.forEach(select => {
+                select.innerHTML = '<option value="">Yer Seçin...</option>';
+                yerler.forEach(yer => {
+                    const option = document.createElement('option');
+                    option.value = yer.ad;
+                    option.textContent = `${yer.emoji} ${yer.ad}`;
+                    select.appendChild(option);
+                });
+                select.addEventListener('change', saveData);
+            });
+
+            // 3. Kayıtlı verileri yükle
+            loadData();
+        });
+
+        function updateGorevDescription(anaSelectElement) {
+            const anaGorevDegeri = anaSelectElement.value;
+            const descId = anaSelectElement.id.replace('gorev-ana', 'gorev-desc');
+            const descElement = document.getElementById(descId);
+
+            if (!descElement) return;
+
+            const aciklama = (gorevler[anaGorevDegeri] && gorevler[anaGorevDegeri].alt) ? gorevler[anaGorevDegeri].alt : null;
+
+            if (aciklama) {
+                descElement.textContent = aciklama;
+            } else {
+                descElement.textContent = '';
+            }
+        }
+
+        function saveData(event) {
+            const selectElement = event.target;
+            localStorage.setItem(selectElement.id, selectElement.value);
+        }
+
+        function loadData() {
+            document.querySelectorAll('.gorev-ana-select').forEach(select => {
+                const savedValue = localStorage.getItem(select.id);
+                if (savedValue) {
+                    select.value = savedValue;
+                    updateGorevDescription(select); 
+                }
+            });
+
+            document.querySelectorAll('.yer-select').forEach(select => {
+                const savedValue = localStorage.getItem(select.id);
+                if (savedValue) {
+                    select.value = savedValue;
+                }
+            });
+        }
+        
+    </script>
+</body>
+</html>
